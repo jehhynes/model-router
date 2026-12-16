@@ -10,7 +10,7 @@
       "model": {
         "upstream": "http://127.0.0.1:8317",
         "apiKeyEnv": "CLAUDE_API_KEY",
-        "paths": ["/v1/messages"]
+        "paths": ["/v1/messages", "/v1/models"]
       }
     },
     {
