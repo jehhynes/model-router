@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Runs the router for model-router.service. With nvm installed, it uses the node that nvm's default alias names, or the
-# newest installed node when that alias names a removed version, so installing or removing Node versions does not
-# break the service. Without nvm, it uses the node the installer found.
+# Runs the router for the Linux service and the macOS LaunchAgent. With nvm installed, it uses the node that nvm's
+# default alias names, or the newest installed node when that alias names a removed version, so installing or removing
+# Node versions does not break the service. Without nvm, it uses the node the installer found.
 set -e
 
 main="$(dirname "$0")/../src/main.mjs"
