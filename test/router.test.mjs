@@ -505,20 +505,20 @@ describe('websocket upgrade', () => {
     assert.equal(res.statusCode, 502);
   });
 
-  it('closes a rejected client connection even when the client keeps it open', { timeout: 2000 }, async () => {
+  it('closes a rejected client connection even when the client keeps it open', { timeout: 2000 }, async t => {
     const { port } = new URL(base);
+    const accepted = once(router, 'connection');
     const socket = net.connect({ port: Number(port), host: '127.0.0.1', allowHalfOpen: true });
-    const closed = new Promise(resolve => socket.on('close', resolve));
+    t.after(() => socket.destroy());
     socket.on('error', () => {});
-    socket.write('GET /v1/denied HTTP/1.1\r\nHost: x\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\n');
     let reply = '';
-    socket.on('data', d => {
-      reply += d;
-      socket.write('more');
-    });
-    // A write after the router's FIN gets a reset only when the router has closed its side, not just sent FIN.
-    socket.on('end', () => socket.write('more'));
-    await closed;
+    socket.on('data', d => reply += d);
+    const ended = once(socket, 'end');
+    // The router's own socket shows the close; whether the client gets a reset depends on the operating system.
+    const [routerSocket] = await accepted;
+    const closed = once(routerSocket, 'close');
+    socket.write('GET /v1/denied HTTP/1.1\r\nHost: x\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\n');
+    await Promise.all([ended, closed]);
     assert.match(reply, /^HTTP\/1\.1 502/);
   });
 });
